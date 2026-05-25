@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MediExplain Spring</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" th:href="@{/dashboard}">MediExplain Spring</a>
+        <nav class="topnav">
+            <span class="welcome" th:text="'Hello, ' + ${currentUser.name}">Hello</span>
+            <a class="button small" th:href="@{/assistant}">ChatBot</a>
+            <a class="button small" th:href="@{/reports/new}">New Report</a>
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="ghost-button">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="page-section">
+        <section class="dashboard-hero">
+            <div class="dashboard-hero-grid">
+                <div class="dashboard-highlight">
+                    <div>
+                        <p class="eyebrow">Dashboard</p>
+                        <h1>Your saved reports</h1>
+                        <p class="muted">Search, filter, and revisit every interpretation from one place.</p>
+                    </div>
+                    <div class="dashboard-chip-row">
+                        <span class="dashboard-chip" th:text="${summary != null ? summary.totalReports + ' reports saved' : '0 reports saved'}">7 reports saved</span>
+                        <span class="dashboard-chip" th:text="${summary != null ? summary.attentionReports + ' need follow-up review' : '0 need follow-up review'}">4 need follow-up review</span>
+                        <span class="dashboard-chip">Demo-ready workspace</span>
+                    </div>
+                </div>
+                <div class="dashboard-panel">
+                    <span class="metric-title">Latest activity</span>
+                    <strong th:text="${summary != null and summary.latestUpdatedAt != null ? #temporals.format(summary.latestUpdatedAt, 'dd MMM') : 'No data'}">08 May</strong>
+                    <p class="muted">Your workspace keeps seeded reports, new uploads, and interpretations in one place.</p>
+                    <div class="action-row">
+                        <form th:action="@{/reports/seed-demo}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="ghost-button">Load Dummy Reports</button>
+                        </form>
+                        <a class="button" th:href="@{/reports/new}">Analyze another report</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <span class="metric-title">Reports saved</span>
+                <strong th:text="${summary != null ? summary.totalReports : 0}">7</strong>
+                <p class="muted">Your complete report library, including demo data and new uploads.</p>
+            </article>
+            <article class="stat-card">
+                <span class="metric-title">Needs review</span>
+                <strong th:text="${summary != null ? summary.attentionReports : 0}">4</strong>
+                <p class="muted">Reports containing wording like elevated, low, positive, or inflammation.</p>
+            </article>
+            <article class="stat-card">
+                <span class="metric-title">Type mix</span>
+                <strong th:text="${summary != null ? summary.bloodTestReports + ' blood | ' + summary.radiologyReports + ' imaging | ' + summary.pathologyReports + ' pathology' : '0 blood | 0 imaging | 0 pathology'}">3 blood</strong>
+                <p class="muted">A quick snapshot of the kinds of reports in your workspace.</p>
+            </article>
+            <article class="stat-card">
+                <span class="metric-title">Last updated</span>
+                <strong th:text="${summary != null and summary.latestUpdatedAt != null ? #temporals.format(summary.latestUpdatedAt, 'dd MMM yyyy hh:mm a') : 'No reports yet'}">08 May 2026</strong>
+                <p class="muted">Useful when you want to confirm the latest upload or seeded refresh.</p>
+            </article>
+        </section>
+
+        <section class="mini-grid mini-grid--triple">
+            <article class="feature-card compact">
+                <p class="eyebrow">Demo account</p>
+                <h2>Ready for review</h2>
+                <p>Use <strong>demo@mediexp.local</strong> with password <strong>Demo@12345</strong> if you want a seeded walkthrough account.</p>
+            </article>
+            <article class="feature-card compact">
+                <p class="eyebrow">Assistant</p>
+                <h2>Ask follow-up questions</h2>
+                <p>Open the chatbot to explain report wording, prep doctor questions, or chat against a selected report.</p>
+            </article>
+            <article class="feature-card compact">
+                <p class="eyebrow">Dummy data</p>
+                <h2>Seven sample reports</h2>
+                <p>Load a realistic mix of blood test, pathology, and radiology examples to explore the full product flow.</p>
+            </article>
+        </section>
+
+        <section class="filter-card">
+            <form th:action="@{/dashboard}" method="get" class="filter-grid">
+                <label class="field">
+                    <span>Search reports</span>
+                    <input type="text" name="q" th:value="${query}" placeholder="Search title, findings, or interpretation">
+                </label>
+                <label class="field">
+                    <span>Filter by type</span>
+                    <select name="type">
+                        <option value="all" th:selected="${selectedType == 'all'}">All types</option>
+                        <option value="blood-test" th:selected="${selectedType == 'blood-test'}">Blood Test</option>
+                        <option value="radiology" th:selected="${selectedType == 'radiology'}">Radiology</option>
+                        <option value="pathology" th:selected="${selectedType == 'pathology'}">Pathology</option>
+                        <option value="other" th:selected="${selectedType == 'other'}">Other</option>
+                    </select>
+                </label>
+                <div class="filter-actions">
+                    <button type="submit" class="button small">Apply</button>
+                    <a class="ghost-button" th:href="@{/dashboard}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section th:if="${#lists.isEmpty(reports)}" class="empty-state">
+            <h2>No reports yet</h2>
+            <p>Create your first report or load demo content and we will keep every interpretation here for later review.</p>
+            <div class="action-row center">
+                <form th:action="@{/reports/seed-demo}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="ghost-button">Load dummy reports</button>
+                </form>
+                <a class="button" th:href="@{/reports/new}">Create first report</a>
+            </div>
+        </section>
+
+        <section th:unless="${#lists.isEmpty(reports)}" class="report-grid">
+            <article class="report-card" th:each="report : ${reports}">
+                <div class="report-card-head">
+                    <span class="pill" th:text="${report.reportType}">blood-test</span>
+                    <span class="report-date" th:text="${#temporals.format(report.createdAt, 'dd MMM yyyy')}">07 Apr 2026</span>
+                </div>
+                <h2 th:text="${report.title}">Report title</h2>
+                <p class="report-meta" th:text="${'Updated ' + #temporals.format(report.updatedAt, 'dd MMM yyyy hh:mm a')}">Updated 08 May 2026</p>
+                <p class="muted clamp" th:text="${report.interpretation}">Interpretation preview</p>
+                <div class="report-actions">
+                    <a class="button small" th:href="@{'/reports/' + ${report.id}}">Open</a>
+                    <a class="ghost-button" th:href="@{'/assistant?reportId=' + ${report.id}}">Ask ChatBot</a>
+                    <form th:action="@{'/reports/' + ${report.id} + '/delete'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="ghost-button danger">Delete</button>
+                    </form>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBot | MediExplain Spring</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" th:href="@{/dashboard}">MediExplain Spring</a>
+        <nav class="topnav">
+            <span class="welcome" th:text="${currentUser.name}">User</span>
+            <a class="ghost-link" th:href="@{/dashboard}">Dashboard</a>
+            <a class="button small" th:href="@{/reports/new}">New Report</a>
+        </nav>
+    </header>
+
+    <main class="page-section">
+        <section class="section-head">
+            <div>
+                <p class="eyebrow">Chat assistant</p>
+                <h1>Ask health-report questions in plain language</h1>
+                <p class="muted">The assistant can answer generally or use one of your reports as context.</p>
+            </div>
+            <form th:action="@{/assistant/clear}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="ghost-button">Clear chat history</button>
+            </form>
+        </section>
+
+        <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <section class="stats-grid report-view-stats">
+            <article class="stat-card">
+                <span class="metric-title">Saved reports</span>
+                <strong th:text="${#lists.size(reports)}">7</strong>
+                <p class="muted">Any saved report can be used as chat context before you send a question.</p>
+            </article>
+            <article class="stat-card">
+                <span class="metric-title">Chat messages</span>
+                <strong th:text="${messageCount}">1</strong>
+                <p class="muted">Message history is persistent, so the assistant can keep the conversation grounded.</p>
+            </article>
+            <article class="stat-card" th:if="${selectedReport != null}">
+                <span class="metric-title">Selected report</span>
+                <strong th:text="${selectedReport.title}">Annual CBC Review</strong>
+                <p class="muted" th:text="${selectedReport.reportType}">blood-test</p>
+            </article>
+        </section>
+
+        <section class="assistant-grid">
+            <article class="detail-card accent stack">
+                <form th:action="@{/assistant}" th:object="${chatForm}" method="post" class="stack">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <label class="field">
+                        <span>Use a report as context</span>
+                        <select th:field="*{reportId}">
+                            <option value="">No specific report</option>
+                            <option th:each="report : ${reports}" th:value="${report.id}" th:text="${report.title}"></option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        <span>Your question</span>
+                        <textarea th:field="*{prompt}" rows="8" placeholder="Explain this result, help me prepare questions for my doctor, or summarize the selected report..." required></textarea>
+                        <small class="field-error" th:if="${#fields.hasErrors('prompt')}" th:errors="*{prompt}"></small>
+                    </label>
+
+                    <button type="submit" class="button wide">Send to ChatBot</button>
+                </form>
+
+                <div class="prompt-ideas">
+                    <h2>Quick prompt ideas</h2>
+                    <ul>
+                        <li th:each="idea : ${promptIdeas}" th:text="${idea}">Summarize this report for a patient.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="detail-card stack">
+                <div class="chat-scroll" th:if="${!#lists.isEmpty(messages)}">
+                    <div th:each="message : ${messages}" th:classappend="${message.role == 'assistant'} ? ' chat-bubble assistant' : ' chat-bubble user'" class="chat-bubble">
+                        <strong th:text="${message.role == 'assistant'} ? 'ChatBot' : 'You'">Role</strong>
+                        <pre th:text="${message.content}"></pre>
+                    </div>
+                </div>
+                <div class="empty-state compact" th:if="${#lists.isEmpty(messages)}">
+                    <h2>No messages yet</h2>
+                    <p>Start with a question like "Explain my CBC report" or "What should I ask my doctor next?"</p>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+</body>
+</html>

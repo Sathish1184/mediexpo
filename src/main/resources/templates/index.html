@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediExplain Spring</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" th:href="@{/}">MediExplain Spring</a>
+        <nav class="topnav">
+            <a class="ghost-link" th:if="${authenticated}" th:href="@{/dashboard}">Dashboard</a>
+            <a class="ghost-link" th:unless="${authenticated}" th:href="@{/login}">Login</a>
+            <a class="button small" th:if="${authenticated}" th:href="@{/reports/new}">New Report</a>
+            <a class="button small" th:unless="${authenticated}" th:href="@{/register}">Create Account</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Spring Boot + PostgreSQL</p>
+                <h1>Understand clinical reports with calmer, clearer explanations.</h1>
+                <p class="lede">
+                    Paste a medical report, save it securely, and turn dense clinical wording into something a patient can actually follow.
+                </p>
+                <div class="hero-badge-row">
+                    <span class="hero-badge">Patient-first language</span>
+                    <span class="hero-badge">Seeded demo account</span>
+                    <span class="hero-badge">Works without OpenAI keys</span>
+                </div>
+                <div class="alert success">
+                    Try the seeded walkthrough account: <strong>demo@mediexp.local</strong> with password <strong>Demo@12345</strong>.
+                </div>
+                <div class="hero-actions">
+                    <a class="button" th:if="${authenticated}" th:href="@{/dashboard}">Open Dashboard</a>
+                    <a class="button" th:unless="${authenticated}" th:href="@{/register}">Start Free</a>
+                    <a class="ghost-link strong" th:href="@{/login}">I already have an account</a>
+                </div>
+            </div>
+            <div class="hero-panel">
+                <div class="metric-card">
+                    <span class="metric-title">Flow</span>
+                    <strong>Register, analyze, review, track</strong>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-title">Storage</span>
+                    <strong>PostgreSQL-backed report history</strong>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-title">Interpretation</span>
+                    <strong>OpenAI when configured, local fallback when not</strong>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-title">Demo data</span>
+                    <strong>Seven preloaded reports across blood tests, pathology, and radiology</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="feature-grid">
+            <article class="feature-card">
+                <h2>Patient-friendly summaries</h2>
+                <p>The app rewrites dense report language into a simpler explanation with practical follow-up questions.</p>
+            </article>
+            <article class="feature-card">
+                <h2>Protected accounts</h2>
+                <p>Spring Security handles authentication, route protection, login, and logout across the app.</p>
+            </article>
+            <article class="feature-card">
+                <h2>Persistent report history</h2>
+                <p>Every saved report is attached to the logged-in user, ordered by date, and accessible from one dashboard.</p>
+            </article>
+        </section>
+
+        <section class="mini-grid">
+            <article class="feature-card compact">
+                <p class="eyebrow">Full workflow</p>
+                <h2>Built as a demo-ready product</h2>
+                <p>Register, load dummy reports, open a detailed interpretation, and continue into the report-aware chatbot without leaving the app.</p>
+            </article>
+            <article class="feature-card compact">
+                <p class="eyebrow">Safe fallback</p>
+                <h2>Still useful without live AI keys</h2>
+                <p>If no OpenAI key is configured, the project keeps working with careful local fallback explanations so the product remains testable end to end.</p>
+            </article>
+        </section>
+    </main>
+</div>
+</body>
+</html>
